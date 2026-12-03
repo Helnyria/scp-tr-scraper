@@ -1,6 +1,6 @@
 {
   "name": "scp-tr-scraper",
-  "version": "3.0.1",
+  "version": "4.0.0",
   "description": "Unofficial scpvakfi.wikidot.com veri ayıklayıcısı",
   "main": "index.js",
   "keywords": [
@@ -13,24 +13,24 @@
     "scpvakfi",
     "cheerio"
   ],
-  "author": "*HellCat",
+  "author": "Helnyria",
   "license": "MIT",
   "dependencies": {
     "axios": "^0.26.1",
-    "cheerio": "^1.0.0-rc.10"
+    "cheerio": "^1.2.0"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/TheHellCat0/scp-tr-scraper.git"
+    "url": "git+https://github.com/Helnyria/scp-tr-scraper.git"
   },
   "bugs": {
-    "url": "https://github.com/TheHellCat0/scp-tr-scraper/issues"
+    "url": "https://github.com/Helnyria/scp-tr-scraper/issues"
   },
-  "homepage": "https://github.com/TheHellCat0/scp-tr-scraper#readme",
+  "homepage": "https://github.com/Helnyria/scp-tr-scraper#readme",
   "devDependencies": {
     "eslint": "^8.14.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test test.js"
   }
 }

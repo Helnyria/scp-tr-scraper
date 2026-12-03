@@ -1,12 +1,21 @@
 const cheerio = require('cheerio');
 const URL = 'http://scpvakfi.wikidot.com/random:random-scp';
 const axios = require('axios');
-module.exports = async ({}) => {
+
+module.exports = async () => {
     const body = await axios.get(URL).catch(() => {
-    })
+    });
     if (body === undefined) {
         return null;
     }
-    const iframe = cheerio.load(body.data)('iframe')[0].attribs.src.replace('https://snippets.wdfiles.com/local--code/code:iframe-redirect#http://scpvakfi.wikidot.com/', '')
-    return require("../index.js").search({code: iframe})
-}
+    const $ = cheerio.load(body.data);
+    const iframeSrc = $('iframe').first().attr('src');
+    if (!iframeSrc) {
+        return null;
+    }
+    const code = iframeSrc.replace(/^.*#https?:\/\/scpvakfi\.wikidot\.com\//i, '').trim();
+    if (!code) {
+        return null;
+    }
+    return require('./search-scp.js')({ code });
+};
