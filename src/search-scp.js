@@ -18,6 +18,12 @@ function normalizeLabel(text) {
 }
 
 function wrapMarkdown(inner, marker) {
+    if (inner.includes('\n\n')) {
+        return inner
+            .split(/(\n{2,})/)
+            .map((part) => (/^\n+$/.test(part) ? part : wrapMarkdown(part, marker)))
+            .join('');
+    }
     const match = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
     if (!match || !match[2]) return inner;
     return `${match[1]}${marker}${match[2]}${marker}${match[3]}`;
@@ -76,13 +82,29 @@ function nodeToMarkdown($, node) {
         inner = wrapMarkdown(inner, '`');
     }
 
+    if (tag === 'table') {
+        const rows = $el.find('tr').toArray().map((tr) =>
+            $(tr).children('th, td').toArray().map((cell) =>
+                nodeToMarkdown($, cell).replace(/\s*\n+\s*/g, ' ').trim()
+            )
+        ).filter((row) => row.length > 0);
+        if (!rows.length) return '';
+        const colCount = Math.max(...rows.map((r) => r.length));
+        const formatRow = (r) => `| ${Array.from({ length: colCount }, (_, i) => r[i] || '').join(' | ')} |`;
+        const header = formatRow(rows[0]);
+        const separator = `| ${Array.from({ length: colCount }, () => '---').join(' | ')} |`;
+        const body = rows.slice(1).map(formatRow);
+        return [header, separator, ...body].join('\n') + '\n\n';
+    }
+
     if (tag === 'a') {
         const href = $el.attr('href') || '';
-        const text = inner.trim();
+        const match = inner.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        const text = match ? match[2] : inner.trim();
         if (!text) return '';
         if (!href || href.startsWith('javascript:')) return inner;
         const fullHref = href.startsWith('http') ? href : URL.replace(/\/$/, '') + href;
-        return `[${text}](${fullHref})`;
+        return `${match ? match[1] : ''}[${text}](${fullHref})${match ? match[3] : ''}`;
     }
 
     if (/^h[1-6]$/.test(tag)) {
@@ -94,7 +116,7 @@ function nodeToMarkdown($, node) {
     if (tag === 'blockquote') {
         const trimmed = normalizeText(inner);
         if (!trimmed) return '';
-        return trimmed.split('\n').map((line) => `> ${line}`).join('\n') + '\n\n';
+        return trimmed.split('\n').map((line) => (line.trim() ? `> ${line}` : '')).join('\n') + '\n\n';
     }
 
     if (tag === 'p' || tag === 'div') {
