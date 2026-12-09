@@ -1,6 +1,6 @@
 {
   "name": "scp-tr-scraper",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "description": "Unofficial scpvakfi.wikidot.com veri ayıklayıcısı",
   "main": "index.js",
   "keywords": [
